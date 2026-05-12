@@ -40,7 +40,8 @@ public:
                 cout << "WARNING: Remote signal unreliable.\n";
             }
 
-            logs.push_back({"Centralized locking activated"});
+            eventQueue.push({getCurrentTime(),"Centralized lock = TRUE"});
+            logs.push_back({getCurrentTime(), "Centralized locking activated"});
         }
         else {
             cout << "\nCentral lock deactivated = TRUE\n";
@@ -50,7 +51,8 @@ public:
             s["lock_RL_engaged"] = false;
             s["lock_RR_engaged"] = false;
 
-            logs.push_back({"Centralized locking deactivated"});
+            eventQueue.push({getCurrentTime(),"Centralized lock = FALSE"});
+            logs.push_back({getCurrentTime(), "Centralized locking deactivated"});
         }
 
         evaluateRisk();
@@ -62,7 +64,14 @@ public:
         if (value) {
             cout << "WARNING: Remote battery is weak.\n";
         }    
-        logs.push_back({"Remote battery low = " + string(value ? "TRUE" : "FALSE")});
+        eventQueue.push({getCurrentTime(),
+            "Remote battery low = " + string(value ? "TRUE" : "FALSE")
+        });
+
+        logs.push_back({
+            getCurrentTime(),
+            value ? "Remote battery is weak" : "Remote battery level is normal"
+        });
         evaluateRisk();
     }
 
@@ -79,9 +88,16 @@ public:
             cout << "Car BLE receiver disconnected = FALSE\n";
             cout << "Phone BLE receiver disconnected = FALSE\n";
 
-            logs.push_back({"Remote signal unreliable"});
-            logs.push_back({"Car BLE automatically disconnected"});
-            logs.push_back({"Phone BLE automatically disconnected"});
+            eventQueue.push({getCurrentTime(),
+                "Remote signal unreliable = " + string(value ? "TRUE" : "FALSE")
+            });
+
+            logs.push_back({
+                getCurrentTime(),
+                value ? "Remote signal became unreliable" : "Remote signal reliability restored"
+            });
+            logs.push_back({getCurrentTime(),"Car BLE automatically disconnected"});
+            logs.push_back({getCurrentTime(),"Phone BLE automatically disconnected"});
         }
 
         evaluateRisk();
@@ -100,8 +116,7 @@ public:
                 cout << "Central locking request should be blocked.\n";
                 cout << "Action: Prevent actuator locking + trigger alert.\n";
 
-                alertQueue.push({3, "Central lock blocked due to key-inside risk."});
-                logs.push_back({"Central lock blocked"});
+                logs.push_back({getCurrentTime(), "Central lock blocked"});
                 return;
             }
 
@@ -109,8 +124,7 @@ public:
                 cout << "PRE-LOCK WARNING: Key likely remained inside vehicle.\n";
                 cout << "Closing final door may cause lock-out.\n";
 
-                alertQueue.push({2, "Central pre-lock warning."});
-                logs.push_back({"Central pre-lock warning"});
+                logs.push_back({getCurrentTime(),"Central pre-lock warning"});
                 return;
             }
         }
@@ -124,8 +138,8 @@ public:
             cout << "If the car is already locked and the key is inside, manual recovery may be difficult.\n";
             cout << "Please verify lock confirmation manually.\n";
 
-            alertQueue.push({2, "Remote signal unreliable warning."});
-            logs.push_back({"Remote signal warning"});
+            
+            logs.push_back({getCurrentTime(),"Remote signal warning"});
             return;
         }
   
@@ -137,8 +151,8 @@ public:
             cout << "Please check the key location and replace the remote battery soon.\n";
             cout << "Last seen location data may help recover the key.\n";
 
-            alertQueue.push({3, "Remote BLE tracking unavailable."});
-            logs.push_back({"Remote BLE tracking unavailable"});
+        
+            logs.push_back({getCurrentTime(),"Remote BLE tracking unavailable"});
             return;
         }
         if (remoteBatteryLow && !remoteSignalUnreliable && s["phone_ble_connected"]) {
@@ -146,8 +160,8 @@ public:
             cout << "Still Vehicle can be locked successfully.\n";
             cout << "Use manual key blade if battery dies.\n";
 
-            alertQueue.push({2, "Remote battery low warning."});
-            logs.push_back({"Remote battery low warning"});
+            
+            logs.push_back({getCurrentTime(),"Remote battery low warning"});
             return;
         }
 

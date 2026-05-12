@@ -45,10 +45,9 @@ void runFullyManualSystem() {
         cout << "21. RR lock ENGAGED\n";
         cout << "22. RR lock NOT ENGAGED\n";
 
-        cout << "23. Show states\n";
-        cout << "24. Show logs\n";
-        cout << "25. Show events\n";
-        cout << "26. Show alerts\n";
+        
+        cout << "23. Show logs\n";
+        cout << "24. Show events\n";
         cout << "0. Back\n";
 
         cout << "Enter choice: ";
@@ -144,20 +143,13 @@ void runFullyManualSystem() {
                 car.updateSensor("lock_RR_engaged", false);
                 break;
 
-            case 23:
-                car.showStates();
-                break;
 
-            case 24:
+            case 23:
                 car.showLogs();
                 break;
 
-            case 25:
+            case 24:
                 car.processEvents();
-                break;
-
-            case 26:
-                car.processAlerts();
                 break;
 
             case 0:
@@ -203,10 +195,9 @@ void runSemiModernSystem() {
         cout << "17. Remote battery LOW\n";
         cout << "18. Remote signal UNRELIABLE\n";
 
-        cout << "19. Show states\n";
-        cout << "20. Show logs\n";
-        cout << "21. Show events\n";
-        cout << "22. Show alerts\n";
+        
+        cout << "19. Show logs\n";
+        cout << "20. Show events\n";
         cout << "0. Back\n";
 
         cout << "Enter choice: ";
@@ -286,21 +277,16 @@ void runSemiModernSystem() {
                 car.setRemoteSignalUnreliable(true);
                 break;
 
+ 
             case 19:
-                car.showStates();
-                break;
-
-            case 20:
                 car.showLogs();
                 break;
 
-            case 21:
+            case 20:
                 car.processEvents();
                 break;
 
-            case 22:
-                car.processAlerts();
-                break;
+            
 
             case 0:
                 break;

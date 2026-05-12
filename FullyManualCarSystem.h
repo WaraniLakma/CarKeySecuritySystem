@@ -17,8 +17,8 @@ public:
             cout << "Manual system cannot forcefully block the lock.\n";
             cout << "Action: Trigger buzzer / LED / mobile alert.\n";
 
-            alertQueue.push({3, "Critical lock-out risk in fully manual car."});
-            logs.push_back({"Critical fully manual lock-out warning"});
+            
+            logs.push_back({getCurrentTime(), "Critical fully manual lock-out warning"});
             return;
         }
 
@@ -27,8 +27,8 @@ public:
             cout << "Closing final door may cause lock-out.\n";
             cout << "Action: Warn user before closing the door.\n";
 
-            alertQueue.push({2, "Fully manual pre-lock warning."});
-            logs.push_back({"Fully manual pre-lock warning"});
+            
+            logs.push_back({getCurrentTime(),"Fully manual pre-lock warning"});
             return;
         }
 
@@ -37,15 +37,15 @@ public:
             cout << "Vehicle is not fully locked.\n";
             cout << "Unauthorized access may be possible.\n";
 
-            alertQueue.push({2, "Fully manual partial security risk."});
-            logs.push_back({"Fully manual partial security risk"});
+            
+            logs.push_back({getCurrentTime(),"Fully manual partial security risk"});
             return;
         }
         if (!s["car_ble_connected"] && !s["phone_ble_connected"]) {
             cout << "WARNING: Key may be far from both car and user.\n";
             cout << "Action: Use last-seen location tracking.\n";
 
-            logs.push_back({"Fully manual key far warning"});
+            logs.push_back({getCurrentTime(),"Fully manual key far warning"});
             return;
         }
 

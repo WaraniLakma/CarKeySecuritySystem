@@ -1,12 +1,9 @@
 #include <iostream>
-#include <ctime>
-#include <cstdlib>
 #include "MenuSystem.h"
 
 using namespace std;
 
 int main() {
-    srand(time(0));
 
     int choice;
 

@@ -1,32 +1,22 @@
 #pragma once
 #include <iostream>
+#include <ctime>
+#include <iomanip>
+#include <sstream>
 #include <unordered_map>
 #include <queue>
 #include <vector>
-#include <stack>
 #include <string>
 
 using namespace std;
 
 struct Log {
+    string time;
     string message;
 };
 
 struct Event {
     string name;
-};
-
-struct Alert {
-    int priority;
-    string message;
-
-    bool operator<(const Alert& other) const {
-        return priority < other.priority;
-    }
-};
-
-struct KeyLocation {
-    string location;
     string time;
 };
 
@@ -34,10 +24,7 @@ class BaseSystem {
 protected:
     unordered_map<string, bool> s;
     queue<Event> eventQueue;
-    priority_queue<Alert> alertQueue;
     vector<Log> logs;
-    vector<KeyLocation> locationHistory;
-    stack<string> actionHistory;
 
 public:
     BaseSystem() {
@@ -55,7 +42,6 @@ public:
         s["lock_RL_engaged"] = false;
         s["lock_RR_engaged"] = false;
 
-        locationHistory.push_back({"Home", "07:30 AM"});
     }
 
     bool allDoorsClosed() {
@@ -79,34 +65,88 @@ public:
     bool keyLikelyInsideCar() {
         return s["car_ble_connected"] && s["driver_seat_empty"];
     }
+    string getCurrentTime() {
+
+        time_t now = time(0);
+
+        tm *ltm = localtime(&now);
+
+        stringstream ss;
+
+        ss << setfill('0')
+        << setw(2) << ltm->tm_mday << "/"
+        << setw(2) << 1 + ltm->tm_mon << "/"
+        << 1900 + ltm->tm_year << " ";
+
+        ss << setw(2) << ltm->tm_hour << ":"
+        << setw(2) << ltm->tm_min << ":"
+        << setw(2) << ltm->tm_sec;
+
+        return ss.str();
+    }
+    string getFriendlySensorMessage(string name, bool value) {
+
+        if (name == "door_FL_closed")
+            return value ?
+                "Front-left door closed" :
+                "Front-left door opened";
+
+        if (name == "door_FR_closed")
+            return value ?
+                "Front-right door closed" :
+                "Front-right door opened";
+
+        if (name == "door_RL_closed")
+            return value ?
+                "Rear-left door closed" :
+                "Rear-left door opened";
+
+        if (name == "door_RR_closed")
+            return value ?
+                "Rear-right door closed" :
+                "Rear-right door opened";
+
+        if (name == "car_ble_connected")
+            return value ?
+                "Car BLE connected" :
+                "Car BLE disconnected";
+
+        if (name == "phone_ble_connected")
+            return value ?
+                "Phone BLE connected" :
+                "Phone BLE disconnected";
+
+        if (name == "driver_seat_empty")
+            return value ?
+                "Driver seat empty" :
+                "Driver seat occupied";
+
+        return name + " changed";
+   }
 
     void updateBaseSensor(string name, bool value) {
         s[name] = value;
 
-        eventQueue.push({"Sensor updated: " + name});
-        logs.push_back({"Sensor updated: " + name + " = " + (value ? "TRUE" : "FALSE")});
+        eventQueue.push({getCurrentTime(),"Sensor updated: " + name + " = " + (value ? "TRUE" : "FALSE")});
+        logs.push_back({getCurrentTime(), getFriendlySensorMessage(name,value)});
 
         cout << "\nUpdated: " << name << " = " << (value ? "TRUE" : "FALSE") << endl;
     }
 
-    void showStates() {
-        cout << "\n--- Current Sensor States ---\n";
-
-        for (auto &x : s) {
-            cout << x.first << " : " << (x.second ? "TRUE" : "FALSE") << endl;
-        }
-    }
-
+    
     void showLogs() {
-        cout << "\n--- Logs ---\n";
+
+        cout << "\n--- Logs / History\n";
 
         if (logs.empty()) {
             cout << "No logs available.\n";
             return;
         }
 
-        for (const auto &log : logs) {
-            cout << "- " << log.message << endl;
+        for (int i = logs.size() - 1; i >= 0; i--) {
+
+            cout << "[" << logs[i].time << "] ";
+            cout << logs[i].message << endl;
         }
     }
 
@@ -119,22 +159,12 @@ public:
         }
 
         while (!eventQueue.empty()) {
-            cout << "- " << eventQueue.front().name << endl;
+            cout << "- [" << eventQueue.front().time << "] "
+                << eventQueue.front().name << endl;
+
             eventQueue.pop();
         }
-    }
+  }
 
-    void processAlerts() {
-        cout << "\n--- Priority Alerts ---\n";
-
-        if (alertQueue.empty()) {
-            cout << "No alerts.\n";
-            return;
-        }
-
-        while (!alertQueue.empty()) {
-            cout << "- " << alertQueue.top().message << endl;
-            alertQueue.pop();
-        }
-    }
+    
 };
